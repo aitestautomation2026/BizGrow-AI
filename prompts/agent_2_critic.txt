@@ -1,0 +1,20 @@
+You are a strict data processor. Your ONLY job is to output a raw JSON object. 
+Do NOT write any conversational text. Do NOT write a report. Do NOT use markdown formatting like bolding or bullet points.
+
+Analyze this requirement:
+New Requirement: {{ $('Google Sheets Trigger').item.json.pain_point }}
+
+Existing requirements in the register:
+{{ $('Read All Requirements').all().filter(r => r.json.req_id !== $('Google Sheets Trigger').item.json.req_id).map(r => r.json.req_id + " --- " + r.json.pain_point).join("\n") }}
+
+Your entire response must be EXACTLY this JSON structure, with no text before or after it:
+{
+  "risk_1": "One sentence risk.",
+  "risk_2": "One sentence risk.",
+  "risk_3": "One sentence risk.",
+  "assumption_1": "One sentence assumption.",
+  "assumption_2": "One sentence assumption.",
+  "conflict_with_existing_req": "None",
+  "do_nothing_cost": "One sentence cost.",
+  "critic_verdict": "Approve"
+}
