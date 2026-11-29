@@ -76,20 +76,27 @@ Jira API Limitations: The native n8n Jira node failed to link the Story to its P
 │   └── parse_agent_2_output.js
 └── /diagrams
     └── mermaid_sequence_diagram.md - this uses another json which is not mandatory [WF-Process Diagrams_final]
+
+Make sure XL is ready in shared drive. 
+ ------------
+    details are given in Google workbook . Sheets must be ready with all tabs. all tabs/worksheet should have column headers.
+    Only 2 worksheets - Employee and Requirements tabs must be updated with data as menetioned in google sheets. Ai will update the remaining columns
     
 🚀 How to Import and Run
 ------------------
-Ensure n8n is running (Local Docker).
-
-Ensure Ollama is running with gemma2:2b pulled.
+Ensure n8n is running (Local Docker). Docker is installed and engine running
+Ensure Ollama is running with gemma2:2b pulled. 
+Run in command prompt appliation : docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
 
 Import the WF01 — BA Pipeline_Final.json file into your n8n instance.
-
+Configure Google sheet by putting it in shared drive and make it public.
 Configure your Google Service Account credentials.
+
 
 Configure your Jira Cloud API credentials.
 
-Activate the workflow and add a new row to the Requirements Google Sheet.
+ add a new row to the Requirements Google Sheet. Also update employees tab.
+ Activate the workflow of n8n -WF01 — BA Pipeline_Final.json
 
 📈 The "Wow Factor
 ------------------
