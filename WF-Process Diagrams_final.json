@@ -1,0 +1,430 @@
+{
+  "name": "WF-Process Diagrams",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f3a755d6-f187-4468-bf99-35c145ed9ae3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc",
+          "mode": "list",
+          "cachedResultName": "BizGrow_DB_11Oct2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "req_id",
+              "lookupValue": "R011"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ec811942-b5ab-4a11-a4cd-e3014eea780b",
+      "name": "Get Requirement",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Clean the text (remove quotes and line breaks)\nlet asIs = (item.as_is || \"Current State\").replace(/\"/g, \"'\").replace(/[\\n\\r]+/g, ' ');\nlet gap = (item.process_gap || \"Process Gap\").replace(/\"/g, \"'\").replace(/[\\n\\r]+/g, ' ');\nlet toBe = (item.to_be || \"Future State\").replace(/\"/g, \"'\").replace(/[\\n\\r]+/g, ' ');\n\n// Build a professional Sequence Diagram\nlet sequenceCode = `sequenceDiagram\n    autonumber\n    actor Business as Business (As-Is)\n    participant System as BizGrow AI (Gap)\n    actor Employee as Staff (To-Be)\n\n    Note over Business,Employee: Current Process Flow\n    Business->>System: ${asIs}\n    \n    Note over Business,Employee: The Process Gap\n    System-->>System: ${gap}\n    \n    Note over Business,Employee: Future Optimized Flow\n    System->>Employee: ${toBe}\n    Employee-->>Business: Improved Customer Experience\n`;\n\n// Encode for Mermaid.ink\nlet base64Code = Buffer.from(sequenceCode).toString('base64');\nlet url = `https://mermaid.ink/img/${base64Code}?bgColor=FFFFFF&theme=forest`;\n\nreturn {\n  json: {\n    diagram_code: sequenceCode,\n    image_url: url\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "be72abe5-e532-4216-87a5-772bf89ff2cd",
+      "name": "Encode for Image"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc",
+          "mode": "list",
+          "cachedResultName": "BizGrow_DB_11Oct2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "req_id": "={{ $('Get Requirement').item.json.req_id }}",
+            "process_diagram_url": "={{ $json.image_url }}"
+          },
+          "matchingColumns": [
+            "req_id"
+          ],
+          "schema": [
+            {
+              "id": "req_id",
+              "displayName": "req_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submitted_by",
+              "displayName": "submitted_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pain_point",
+              "displayName": "pain_point",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "affected_area",
+              "displayName": "affected_area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date_raised",
+              "displayName": "date_raised",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "user_story",
+              "displayName": "user_story",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "acceptance_criteria",
+              "displayName": "acceptance_criteria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "moscow_priority",
+              "displayName": "moscow_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "business_value",
+              "displayName": "business_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "effort_estimate",
+              "displayName": "effort_estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "success_metric",
+              "displayName": "success_metric",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "as_is",
+              "displayName": "as_is",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "to_be",
+              "displayName": "to_be",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "process_gap",
+              "displayName": "process_gap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "automation_opportunity",
+              "displayName": "automation_opportunity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_1",
+              "displayName": "risk_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_2",
+              "displayName": "risk_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_3",
+              "displayName": "risk_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assumption_1",
+              "displayName": "assumption_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assumption_2",
+              "displayName": "assumption_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conflict_with_existing_req",
+              "displayName": "conflict_with_existing_req",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "do_nothing_cost",
+              "displayName": "do_nothing_cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "critic_verdict",
+              "displayName": "critic_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "process_diagram_url",
+              "displayName": "process_diagram_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f599977e-eb51-4286-a03b-cc4959687eef",
+      "name": "Update Diagram URL",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Requirement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Requirement": {
+      "main": [
+        [
+          {
+            "node": "Encode for Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encode for Image": {
+      "main": [
+        [
+          {
+            "node": "Update Diagram URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e466648f-4f2f-4676-9f7a-a619fee7851f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3d5b512b49916b1b9b65d79b92d827717f3a290be46bf7b234339cb34a0aab11"
+  },
+  "nodeGroups": [],
+  "id": "OnbHodFm2MZyaOKA",
+  "tags": []
+}

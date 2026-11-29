@@ -1,0 +1,1979 @@
+{
+  "name": "WF01 — BA Pipeline_Final",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?gid=733280664#gid=733280664",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        912,
+        464
+      ],
+      "id": "7cd9fb5e-60eb-494d-b602-683dd7929128",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?gid=294314060#gid=294314060",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 294314060,
+          "mode": "list",
+          "cachedResultName": "Employees",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=294314060"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        464
+      ],
+      "id": "c7cf39fe-50af-4f92-8c73-4fbe3e0e5349",
+      "name": "Read Employees",
+      "executeOnce": true,
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Business Analyst for a women's fashion boutique (ages 22-45, Instagram + WhatsApp, goal: increase repeat purchases, monthly marketing budget ₹30,000).\n\nNew requirement row:\nreq_id: {{ $('Google Sheets Trigger').item.json.req_id }}\nPain point: {{ $('Google Sheets Trigger').item.json.pain_point }}\nSubmitted by (employee_id): {{ $('Google Sheets Trigger').item.json.submitted_by }}\nAffected area: {{ $('Google Sheets Trigger').item.json.affected_area }}\nUrgency: {{ $('Google Sheets Trigger').item.json.urgency }}\n\nKey stakeholders (only the Owner, Store Manager, and the person who submitted this requirement):\n{{ $('Read Employees').all().filter(e => ['E001','E002'].includes(e.json.employee_id) || e.json.employee_id === $('Google Sheets Trigger').item.json.submitted_by).map(e => e.json.employee_id + \" | \" + e.json.name + \" | \" + e.json.role + \" | \" + e.json.department + \" | influence:\" + e.json.influence + \" | interest:\" + e.json.interest).join(\"\\n\") }}\n\nReturn ONLY valid JSON. Do NOT write any text before or after the JSON. Do NOT use markdown code blocks.\nIMPORTANT: Do NOT use double quotes (\") inside your text values. Use single quotes (') if needed. Do NOT put a pipe (|) at the start or the end of any field. Do NOT copy placeholder text.\n\nYour JSON must contain exactly these keys, and you MUST write real, specific sentences for each one:\n- user_story (Exactly ONE sentence in the format: As a... I want... So that...)\n- acceptance_criteria (Exactly 3 testable bullet points joined by \" | \")\n- moscow_priority (Must, Should, Could, or Won't)\n- business_value (High, Medium, or Low)\n- effort_estimate (S, M, or L)\n- success_metric (One measurable KPI)\n- as_is (One sentence describing the current state)\n- to_be (One sentence describing the future state)\n- process_gap (One sentence describing the gap)\n- automation_opportunity (One sentence describing what to automate)\n- raci_rows (An array containing one or more objects. Each object must have exactly these keys:)\n  * employee_id\n  * raci_role (Must be exactly one of: R, A, C, I)\n  * power_interest_quadrant (Must be exactly one of: Manage Closely, Keep Satisfied, Keep Informed, Monitor)\n  * engagement_strategy (One sentence describing how to engage them)\n  * communication_frequency (Daily, Weekly, or Monthly)",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1808,
+        464
+      ],
+      "id": "4cc63634-9b82-41ed-a477-fd575287bfd3",
+      "name": "Agent 1 - Designer",
+      "executeOnce": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        464
+      ],
+      "id": "2e7e4d0c-1cbd-4c47-a8f2-052c211547dc",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "model": "gemma2:2b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        704
+      ],
+      "id": "c5b436bd-1636-4c9b-b34e-66c962e77d76",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "dXp32sWkwOQpEeP9",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  let text = item.json.text || '';\n  \n  // 1. Clean the JSON formatting\n  const match = text.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n  if (match) {\n    text = match[1];\n  } else {\n    const firstBrace = text.indexOf('{');\n    const lastBrace = text.lastIndexOf('}');\n    if (firstBrace !== -1 && lastBrace !== -1) {\n      text = text.substring(firstBrace, lastBrace + 1);\n    }\n  }\n  \n  // Aggressive cleaning of the JSON string before parsing\n  text = text.trim();\n  // Remove leading/trailing pipes and newlines inside strings\n  text = text.replace(/:\\s*\"\\s*\\|/g, ': \"'); \n  text = text.replace(/\\|\\s*\"\\s*([,\\n])/g, '\"$1');\n  text = text.replace(/([^\"\\{,\\[])\\s*\\n\\s*\"([a-z_]+)\":/g, '$1\",\\n\"$2\":');\n  text = text.replace(/([^\"\\{,\\[])\\s*\\n\\s*\\}/g, '$1\"\\n}');\n  text = text.replace(/([a-zA-Z0-9.,?!])\\s*\"\\s*([a-zA-Z0-9][^\"]*?)\\s*\"\\s*([a-zA-Z0-9.,?!])/g, \"$1 '$2' $3\");\n  text = text.replace(/,\\s*([\\]}])/g, '$1');\n  text = text.replace(/([\\]}])\\s*\"/g, '$1');\n  \n  try {\n    const parsed = JSON.parse(text);\n    \n    // Clean up standard text fields\n    for (const key of Object.keys(parsed)) {\n      if (typeof parsed[key] === 'string') {\n        let str = parsed[key].replace(/[\\s\\u00A0]+/g, ' ');\n        str = str.replace(/^\\s*\\|\\s*/, '').replace(/\\s*\\|\\s*$/, '');\n        str = str.split('|').map(s => s.trim()).filter(s => s.length > 0).join(' | ');\n        parsed[key] = str.trim();\n      }\n    }\n\n    if (parsed.user_story) {\n       parsed.user_story = parsed.user_story.split('|')[0].trim();\n    }\n\n    // --- THE STRICT RACI MATRIX & REAL STRATEGIES ---\n    if (parsed.raci_rows && Array.isArray(parsed.raci_rows)) {\n      const seen = new Set();\n      const cleanedRaci = [];\n\n      const matrix = {\n        'A': { quad: 'Keep Satisfied', freq: 'Weekly', strategy: 'Weekly review meetings to approve strategic direction and budget.' },\n        'R': { quad: 'Manage Closely', freq: 'Daily', strategy: 'Daily operational syncs to ensure progress and execution.' },\n        'C': { quad: 'Monitor', freq: 'Weekly', strategy: 'Weekly feedback sessions to gather expert input and review impact.' },\n        'I': { quad: 'Keep Informed', freq: 'Monthly', strategy: 'Monthly email updates to keep them informed of milestones.' }\n      };\n\n      for (const row of parsed.raci_rows) {\n        let empId = (row.employee_id || '').toString().trim().toUpperCase();\n        \n        if (empId.includes('E001') || empId.includes('OWNER')) row.employee_id = 'E001';\n        else if (empId.includes('E002') || empId.includes('STORE MANAGER')) row.employee_id = 'E002';\n        else if (empId.includes('E003') || empId.includes('WHATSAPP')) row.employee_id = 'E003';\n        else if (empId.includes('E004') || empId.includes('ACCOUNTANT')) row.employee_id = 'E004';\n        else if (empId.includes('E005') || empId.includes('CUSTOMER')) row.employee_id = 'E005';\n        else row.employee_id = empId;\n\n        if (seen.has(row.employee_id)) continue;\n        seen.add(row.employee_id);\n\n        // FORCE THE ROLE BASED ON WHO THEY ARE (Overriding the AI's bad choices)\n        let role = 'C'; \n        if (row.employee_id === 'E001') role = 'A'; \n        else if (row.employee_id === 'E002') role = 'R'; \n        else if (row.employee_id === 'E005') role = 'I'; \n\n        row.raci_role = role;\n        row.power_interest_quadrant = matrix[role].quad;\n        row.communication_frequency = matrix[role].freq;\n        row.engagement_strategy = matrix[role].strategy;\n\n        cleanedRaci.push(row);\n      }\n\n      // GUARANTEE E002 (Store Manager) is always there as Responsible\n      if (!seen.has('E002')) {\n        cleanedRaci.push({\n          employee_id: 'E002',\n          raci_role: 'R',\n          power_interest_quadrant: matrix['R'].quad,\n          engagement_strategy: matrix['R'].strategy,\n          communication_frequency: matrix['R'].freq\n        });\n      }\n\n      // GUARANTEE E001 (Owner) is always there as Accountable\n      if (!seen.has('E001')) {\n        cleanedRaci.push({\n          employee_id: 'E001',\n          raci_role: 'A',\n          power_interest_quadrant: matrix['A'].quad,\n          engagement_strategy: matrix['A'].strategy,\n          communication_frequency: matrix['A'].freq\n        });\n      }\n\n      parsed.raci_rows = cleanedRaci;\n    }\n    \n    results.push({ json: parsed });\n  } catch (e) {\n    results.push({ json: { error: 'Failed to parse JSON', raw: text } });\n  }\n}\n\nreturn [results[0]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        464
+      ],
+      "id": "f0e4ade4-e109-4882-a98b-204da50310c7",
+      "name": "Parse Agent 1 Output"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "date_raised",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        464
+      ],
+      "id": "0d5ffa89-a230-4760-8eb8-76d8b777d006",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?gid=733280664#gid=733280664",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "req_id": "={{ $('Google Sheets Trigger').item.json.req_id }}",
+            "user_story": "={{ $json.user_story }}",
+            "acceptance_criteria": "={{ $json.acceptance_criteria }}",
+            "moscow_priority": "=\t{{ $json.moscow_priority }}",
+            "business_value": "={{ $json.business_value }}",
+            "effort_estimate": "={{ $json.effort_estimate }}",
+            "success_metric": "={{ $json.success_metric }}",
+            "as_is": "={{ $json.as_is }}",
+            "to_be": "={{ $json.to_be }}",
+            "process_gap": "=\t{{ $json.process_gap }}",
+            "automation_opportunity": "=\t{{ $json.automation_opportunity }}"
+          },
+          "matchingColumns": [
+            "req_id"
+          ],
+          "schema": [
+            {
+              "id": "req_id",
+              "displayName": "req_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submitted_by",
+              "displayName": "submitted_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pain_point",
+              "displayName": "pain_point",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "affected_area",
+              "displayName": "affected_area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date_raised",
+              "displayName": "date_raised",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "user_story",
+              "displayName": "user_story",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "acceptance_criteria",
+              "displayName": "acceptance_criteria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "moscow_priority",
+              "displayName": "moscow_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "business_value",
+              "displayName": "business_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "effort_estimate",
+              "displayName": "effort_estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "success_metric",
+              "displayName": "success_metric",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "as_is",
+              "displayName": "as_is",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "to_be",
+              "displayName": "to_be",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "process_gap",
+              "displayName": "process_gap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "automation_opportunity",
+              "displayName": "automation_opportunity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "risk_1",
+              "displayName": "risk_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_2",
+              "displayName": "risk_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_3",
+              "displayName": "risk_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assumption_1",
+              "displayName": "assumption_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assumption_2",
+              "displayName": "assumption_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "conflict_with_existing_req",
+              "displayName": "conflict_with_existing_req",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "do_nothing_cost",
+              "displayName": "do_nothing_cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "critic_verdict",
+              "displayName": "critic_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2384,
+        560
+      ],
+      "id": "bc790cf7-9bd2-4437-a830-0f6906a3dcf2",
+      "name": "Update Requirements Row",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "raci_rows",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        368
+      ],
+      "id": "4b0676fb-303e-468e-b8e8-153363b6ead3",
+      "name": "Split RACI Rows"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?gid=666959229#gid=666959229",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 666959229,
+          "mode": "list",
+          "cachedResultName": "Stakeholder_RACI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=666959229"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "raci_id": "={{ $('Google Sheets Trigger').item.json.req_id + '-' + $json.employee_id }}",
+            "req_id": "={{ $('Google Sheets Trigger').item.json.req_id }}",
+            "employee_id": "={{ $json.employee_id }}",
+            "raci_role": "={{ $json.raci_role }}",
+            "power_interest_quadrant": "={{ $json.power_interest_quadrant }}",
+            "engagement_strategy": "={{ $json.power_interest_quadrant }}",
+            "communication_frequency": "={{ $json.communication_frequency }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "raci_id",
+              "displayName": "raci_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "req_id",
+              "displayName": "req_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employee_id",
+              "displayName": "employee_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "raci_role",
+              "displayName": "raci_role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "power_interest_quadrant",
+              "displayName": "power_interest_quadrant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "engagement_strategy",
+              "displayName": "engagement_strategy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "communication_frequency",
+              "displayName": "communication_frequency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        368
+      ],
+      "id": "ca61473f-f2bf-4c4a-8183-d274748654ed",
+      "name": "Append RACI Row",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?pli=1&gid=733280664#gid=733280664",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        560
+      ],
+      "id": "7ddaf8da-1e48-441b-ab45-e51e4627aa2e",
+      "name": "Read All Requirements",
+      "executeOnce": true,
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a strict data processor. Your ONLY job is to output a raw JSON object. \nDo NOT write any conversational text. Do NOT write a report. Do NOT use markdown formatting like bolding or bullet points.\n\nAnalyze this requirement:\nNew Requirement: {{ $('Google Sheets Trigger').item.json.pain_point }}\n\nExisting requirements in the register:\n{{ $('Read All Requirements').all().filter(r => r.json.req_id !== $('Google Sheets Trigger').item.json.req_id).map(r => r.json.req_id + \" --- \" + r.json.pain_point).join(\"\\n\") }}\n\nYour entire response must be EXACTLY this JSON structure, with no text before or after it:\n{\n  \"risk_1\": \"One sentence risk.\",\n  \"risk_2\": \"One sentence risk.\",\n  \"risk_3\": \"One sentence risk.\",\n  \"assumption_1\": \"One sentence assumption.\",\n  \"assumption_2\": \"One sentence assumption.\",\n  \"conflict_with_existing_req\": \"None\",\n  \"do_nothing_cost\": \"One sentence cost.\",\n  \"critic_verdict\": \"Approve\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2832,
+        560
+      ],
+      "id": "6dd310e3-85ad-42a2-9574-149f96a6648e",
+      "name": "Agent 2 - Critic"
+    },
+    {
+      "parameters": {
+        "model": "gemma2:2b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        800
+      ],
+      "id": "acafcc88-a477-4451-a177-4b4ca748a85a",
+      "name": "Ollama Chat Model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "dXp32sWkwOQpEeP9",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  let text = item.json.text || '';\n  \n  // Extract only the content between the FIRST { and the LAST }\n  const firstBrace = text.indexOf('{');\n  const lastBrace = text.lastIndexOf('}');\n  \n  if (firstBrace !== -1 && lastBrace !== -1) {\n    text = text.substring(firstBrace, lastBrace + 1);\n  }\n  \n  text = text.trim();\n  // Fix trailing commas\n  text = text.replace(/,\\s*([\\]}])/g, '$1');\n  \n  try {\n    const parsed = JSON.parse(text);\n    \n    // Clean up strings (spaces/pipes)\n    for (const key of Object.keys(parsed)) {\n      if (typeof parsed[key] === 'string') {\n        let str = parsed[key].replace(/[\\s\\u00A0]+/g, ' ');\n        str = str.replace(/^\\s*\\|\\s*/, '').replace(/\\s*\\|\\s*$/, '');\n        parsed[key] = str.trim();\n      }\n    }\n    \n    // Attach the req_id so the Google Sheet node knows which row to update\n    parsed.req_id = $('Google Sheets Trigger').item.json.req_id;\n    \n    results.push({ json: parsed });\n  } catch (e) {\n    results.push({ \n      json: { \n        error: 'Failed to parse JSON', \n        raw: text \n      } \n    });\n  }\n}\n\nreturn [results[0]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        560
+      ],
+      "id": "fcc91887-c946-4f81-ab87-0935991f2b81",
+      "name": "Parse Agent 2 Output"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?pli=1&gid=733280664#gid=733280664",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 733280664,
+          "mode": "list",
+          "cachedResultName": "Requirements",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=733280664"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "req_id": "={{ $json.req_id }}",
+            "risk_1": "={{ $json.risk_1 }}",
+            "risk_2": "={{ $json.risk_2 }}",
+            "risk_3": "={{ $json.risk_3 }}",
+            "assumption_1": "={{ $json.assumption_1 }}",
+            "assumption_2": "={{ $json.assumption_2 }}",
+            "conflict_with_existing_req": "={{ $json.conflict_with_existing_req }}",
+            "do_nothing_cost": "={{ $json.do_nothing_cost }}",
+            "critic_verdict": "={{ $json.critic_verdict }}"
+          },
+          "matchingColumns": [
+            "req_id"
+          ],
+          "schema": [
+            {
+              "id": "req_id",
+              "displayName": "req_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submitted_by",
+              "displayName": "submitted_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pain_point",
+              "displayName": "pain_point",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "affected_area",
+              "displayName": "affected_area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "date_raised",
+              "displayName": "date_raised",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "user_story",
+              "displayName": "user_story",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "acceptance_criteria",
+              "displayName": "acceptance_criteria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "moscow_priority",
+              "displayName": "moscow_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "business_value",
+              "displayName": "business_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "effort_estimate",
+              "displayName": "effort_estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "success_metric",
+              "displayName": "success_metric",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "as_is",
+              "displayName": "as_is",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "to_be",
+              "displayName": "to_be",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "process_gap",
+              "displayName": "process_gap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "automation_opportunity",
+              "displayName": "automation_opportunity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "risk_1",
+              "displayName": "risk_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_2",
+              "displayName": "risk_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_3",
+              "displayName": "risk_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assumption_1",
+              "displayName": "assumption_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assumption_2",
+              "displayName": "assumption_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "conflict_with_existing_req",
+              "displayName": "conflict_with_existing_req",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "do_nothing_cost",
+              "displayName": "do_nothing_cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "critic_verdict",
+              "displayName": "critic_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3408,
+        560
+      ],
+      "id": "c4028821-a4cd-4da2-81cd-7926a0cf0232",
+      "name": "Update Critic Columns",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10067",
+          "mode": "list",
+          "cachedResultName": "BizGrowAI  Requirements Space"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10083",
+          "mode": "list",
+          "cachedResultName": "Epic"
+        },
+        "summary": "={{ $('Google Sheets Trigger').item.json.pain_point }}",
+        "additionalFields": {
+          "description": "=Affected Area: {{ $('Google Sheets Trigger').item.json.affected_area }}"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3632,
+        560
+      ],
+      "id": "4b7b5f7d-cdb1-4b43-b127-1b70b738740d",
+      "name": "Create Epic",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "8NHFQ71S1BzhsGfH",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10067",
+          "mode": "list",
+          "cachedResultName": "BizGrowAI  Requirements Space"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10084",
+          "mode": "list",
+          "cachedResultName": "Story"
+        },
+        "summary": "=[{{ $('Google Sheets Trigger').item.json.req_id }}] {{ $('Parse Agent 1 Output').item.json.user_story }}",
+        "additionalFields": {
+          "description": "=*User Story:* {{ $('Parse Agent 1 Output').item.json.user_story }}  *Acceptance Criteria:* {{ $('Parse Agent 1 Output').item.json.acceptance_criteria }}  *Business Value:* {{ $('Parse Agent 1 Output').item.json.business_value }} *MoSCoW:* {{ $('Parse Agent 1 Output').item.json.moscow_priority }}  *Current State (As-Is):* {{ $('Parse Agent 1 Output').item.json.as_is }} *Future State (To-Be):* {{ $('Parse Agent 1 Output').item.json.to_be }}"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        3856,
+        560
+      ],
+      "id": "f370fec1-e17f-4a8f-80b1-7d61e4b53a71",
+      "name": "Create Story",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "8NHFQ71S1BzhsGfH",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://automatedtcgen1.atlassian.net/rest/api/3/issue/{{ $('Create Story').item.json.key }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "jiraSoftwareCloudApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"fields\": {\n    \"parent\": { \"key\": \"{{ $('Create Epic').item.json.key }}\" },\n    \"customfield_10016\": {{ $('Parse Agent 1 Output').item.json.effort_estimate === 'S' ? 1 : $('Parse Agent 1 Output').item.json.effort_estimate === 'M' ? 3 : $('Parse Agent 1 Output').item.json.effort_estimate === 'L' ? 5 : 8 }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        560
+      ],
+      "id": "c6e21a5f-c8fd-411d-a72f-9de2707fdba9",
+      "name": "Link Epic & Set Points",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "8NHFQ71S1BzhsGfH",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc",
+          "mode": "list",
+          "cachedResultName": "BizGrow_DB_11Oct2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1131854404,
+          "mode": "list",
+          "cachedResultName": "StaffPerformance",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=1131854404"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "performance_id": "={{ 'PERF-' + $('Google Sheets Trigger').item.json.req_id }}",
+            "month": "2026-10",
+            "customers_handled": "={{ 80 + ($('Google Sheets Trigger').item.json.req_id.replace('R', '') * 5) }}",
+            "repeat_customers": "={{ 10 + ($('Google Sheets Trigger').item.json.req_id.replace('R', '') * 2) }}",
+            "staff_id": "={{\n  $('Read Employees').all().find(e => {\n    const painPoint = $('Google Sheets Trigger').item.json.pain_point.toLowerCase();\n    const role = e.json.role.toLowerCase();\n    const department = e.json.department.toLowerCase();\n    \n    // Ignore the Customer\n    if (e.json.employee_id === 'E005') return false;\n\n    // Look for a specific role match\n    if (painPoint.includes(role) || painPoint.includes(department)) {\n      return true;\n    }\n    return false;\n  })?.json.employee_id || 'E002'\n}}",
+            "avg_order_value": "={{ 1000 + ($('Google Sheets Trigger').item.json.req_id.replace('R', '') * 10) }}",
+            "complaints": "={{ 2 + ($('Google Sheets Trigger').item.json.req_id.replace('R', '') % 3) }}",
+            "attendance_pct": "={{ 85 + ($('Google Sheets Trigger').item.json.req_id.replace('R', '') % 10) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "performance_id",
+              "displayName": "performance_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "staff_id",
+              "displayName": "staff_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customers_handled",
+              "displayName": "customers_handled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "repeat_customers",
+              "displayName": "repeat_customers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "avg_order_value",
+              "displayName": "avg_order_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complaints",
+              "displayName": "complaints",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendance_pct",
+              "displayName": "attendance_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "repeat_rate_pct",
+              "displayName": "repeat_rate_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "performance_band",
+              "displayName": "performance_band",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "strength",
+              "displayName": "strength",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gap",
+              "displayName": "gap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ranking",
+              "displayName": "ranking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "coaching_action",
+              "displayName": "coaching_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "coaching_skill_area",
+              "displayName": "coaching_skill_area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "coaching_timeline",
+              "displayName": "coaching_timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "coaching_success_metric",
+              "displayName": "coaching_success_metric",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "coaching_owner",
+              "displayName": "coaching_owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recognition_type",
+              "displayName": "recognition_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recognition_reason",
+              "displayName": "recognition_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "suggested_reward",
+              "displayName": "suggested_reward",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4304,
+        560
+      ],
+      "id": "f4336a59-663f-4977-9e00-aecb403a8a4e",
+      "name": "Create HR Task",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc",
+          "mode": "list",
+          "cachedResultName": "BizGrow_DB_11Oct2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1424358520,
+          "mode": "list",
+          "cachedResultName": "Campaigns",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=1424358520"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "spend_id": "={{ 'CAMP-' + $('Google Sheets Trigger').item.json.req_id }}",
+            "channel": "={{\n  parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) % 2 === 0 \n  ? 'WhatsApp' \n  : 'Instagram'\n}}",
+            "campaign_name": "={{ $('Google Sheets Trigger').item.json.pain_point }}",
+            "cash_available": "={{ 15000 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 500) }}",
+            "month": "2026-10",
+            "impressions": "={{ 30000 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 1000) }}",
+            "engagement_count": "={{ 800 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 50) }}",
+            "clicks": "={{ 500 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 25) }}",
+            "orders": "={{ 15 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 2) }}",
+            "repeat_orders": "={{ Math.round(2 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 0.5)) }}",
+            "revenue": "={{ (15 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 2)) * 850 }}",
+            "spend_amount": "={{ 2000 + (parseInt($('Google Sheets Trigger').item.json.req_id.replace('R', '')) * 100) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "spend_id",
+              "displayName": "spend_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_name",
+              "displayName": "campaign_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "spend_amount",
+              "displayName": "spend_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "impressions",
+              "displayName": "impressions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "engagement_count",
+              "displayName": "engagement_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clicks",
+              "displayName": "clicks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orders",
+              "displayName": "orders",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "repeat_orders",
+              "displayName": "repeat_orders",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "revenue",
+              "displayName": "revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cash_available",
+              "displayName": "cash_available",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cac",
+              "displayName": "cac",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "roas",
+              "displayName": "roas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "repeat_rate_pct",
+              "displayName": "repeat_rate_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "engagement_to_sale_ratio",
+              "displayName": "engagement_to_sale_ratio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ctr_pct",
+              "displayName": "ctr_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel_verdict",
+              "displayName": "channel_verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget_status",
+              "displayName": "budget_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "affordable",
+              "displayName": "affordable",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4528,
+        560
+      ],
+      "id": "f8fbfed1-1eb9-4720-8c90-fb909e322038",
+      "name": "Create Finance Task",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc",
+          "mode": "list",
+          "cachedResultName": "BizGrow_DB_11Oct2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 254483899,
+          "mode": "list",
+          "cachedResultName": "Training_In",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1adijNDuViaP9Py6hQBKG3DbXJLV_3T638bYK2OMwXmc/edit#gid=254483899"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ 'TRN-' + $('Google Sheets Trigger').item.json.req_id }}",
+            "employee_role": "={{ $('Read Employees').all().find(e => e.json.employee_id !== 'E005' && ($('Google Sheets Trigger').item.json.pain_point.toLowerCase().includes(e.json.role.toLowerCase()) || $('Google Sheets Trigger').item.json.pain_point.toLowerCase().includes(e.json.department.toLowerCase())))?.json.role || 'Staff' }}",
+            "business_goal": "={{ $('Parse Agent 1 Output').item.json.to_be }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employee_role",
+              "displayName": "employee_role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "business_goal",
+              "displayName": "business_goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "required_skills",
+              "displayName": "required_skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "current_skill_evidence",
+              "displayName": "current_skill_evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "performance_gap",
+              "displayName": "performance_gap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "available_training_hours",
+              "displayName": "available_training_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "training_budget",
+              "displayName": "training_budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "target_completion_date",
+              "displayName": "target_completion_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "manager_notes",
+              "displayName": "manager_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4976,
+        560
+      ],
+      "id": "39017f8b-d776-4f35-b1d0-acac6b6967c9",
+      "name": "Create Training Task",
+      "credentials": {
+        "googleApi": {
+          "id": "o5hgd94UZ7i9Wa7g",
+          "name": "Google Service Account BizGrow"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f293fd4e-e25e-4014-9975-30b6d7ca9396",
+              "leftValue": "={{ $('Google Sheets Trigger').item.json.submitted_by }}",
+              "rightValue": "E005",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4752,
+        560
+      ],
+      "id": "b13607d5-a449-4feb-9fcc-c96cba9cc8bf",
+      "name": "Is Staff Training Needed?"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Employees": {
+      "main": [
+        [
+          {
+            "node": "Agent 1 - Designer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Read Employees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1 - Designer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1 - Designer": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent 1 Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent 1 Output": {
+      "main": [
+        [
+          {
+            "node": "Split RACI Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Requirements Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split RACI Rows": {
+      "main": [
+        [
+          {
+            "node": "Append RACI Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Requirements Row": {
+      "main": [
+        [
+          {
+            "node": "Read All Requirements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read All Requirements": {
+      "main": [
+        [
+          {
+            "node": "Agent 2 - Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 2 - Critic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2 - Critic": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent 2 Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent 2 Output": {
+      "main": [
+        [
+          {
+            "node": "Update Critic Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Critic Columns": {
+      "main": [
+        [
+          {
+            "node": "Create Epic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Epic": {
+      "main": [
+        [
+          {
+            "node": "Create Story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Story": {
+      "main": [
+        [
+          {
+            "node": "Link Epic & Set Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Epic & Set Points": {
+      "main": [
+        [
+          {
+            "node": "Create HR Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create HR Task": {
+      "main": [
+        [
+          {
+            "node": "Create Finance Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Finance Task": {
+      "main": [
+        [
+          {
+            "node": "Is Staff Training Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Staff Training Needed?": {
+      "main": [
+        [
+          {
+            "node": "Create Training Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7fff2b6a-681c-47be-9f98-507a816184e1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3d5b512b49916b1b9b65d79b92d827717f3a290be46bf7b234339cb34a0aab11"
+  },
+  "nodeGroups": [],
+  "id": "YKmAJZ15WDUnI4v0",
+  "tags": []
+}
